@@ -23,6 +23,7 @@ export const MONTHS: MonthDef[] = [
   make(2026, 10, "Noviembre 2026"),
   make(2026, 11, "Diciembre 2026"),
   make(2027, 0, "Enero 2027"),
+  make(2027, 1, "Febrero 2027"),
 ];
 
 /** Mes por defecto: Octubre (es el que tiene la malla real cargada). */
