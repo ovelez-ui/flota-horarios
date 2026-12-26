@@ -18,10 +18,11 @@ import { ReportsPanel } from "./ReportsPanel";
 import { ControlTower } from "./ControlTower";
 import { EquipmentInventory } from "./EquipmentInventory";
 import { DriversSheet } from "./DriversSheet";
+import { PoliciesPanel } from "./PoliciesPanel";
 
 type TabId =
   | "torre" | "inventario" | "entidades" | "repartidores" | "analitica" | "cobertura" | "calendario"
-  | "asignar" | "vacaciones" | "horarios" | "reglas" | "reportes";
+  | "asignar" | "vacaciones" | "horarios" | "reglas" | "politicas" | "reportes";
 
 type NavItem = { id: TabId; label: string };
 
@@ -56,6 +57,7 @@ const GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { id: "horarios", label: "Horarios" },
       { id: "reglas", label: "Reglas" },
+      { id: "politicas", label: "Políticas" },
     ],
   },
   {
@@ -176,6 +178,7 @@ export function DashboardTabs({ readOnly = false }: { readOnly?: boolean }) {
           {tab === "vacaciones" && <Section readOnly={readOnly}><VacationPanel /></Section>}
           {tab === "horarios" && <Section readOnly={readOnly}><ShiftTypesAdmin /></Section>}
           {tab === "reglas" && <Section readOnly={readOnly}><RulesAdmin /></Section>}
+          {tab === "politicas" && <PoliciesPanel />}
           {tab === "reportes" && <ReportsPanel />}
         </PanelErrorBoundary>
       </div>

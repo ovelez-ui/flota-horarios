@@ -55,6 +55,19 @@ const HOURS_COL = 76;
 // Valor de pincel especial para borrar (vaciar) una celda.
 const ERASE = "__ERASE__";
 
+/** true en pantallas angostas (≤ 640px). Arranca en false para no romper la hidratación. */
+function useIsMobile(): boolean {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const sync = () => setMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  return mobile;
+}
+
 interface EditState {
   driver: Driver;
   date: string;
@@ -85,6 +98,11 @@ export function ScheduleCalendar({ readOnly = false, monthSwitcher = true }: { r
   const copyPreviousMonth = useFleetStore((s) => s.copyPreviousMonth);
   const addShiftCode = useFleetStore((s) => s.addShiftCode);
   const customShiftCodes = useFleetStore((s) => s.customShiftCodes);
+
+  // En móvil: nombre más angosto y columnas de resumen (Días/Horas) sin fijar,
+  // para que los días quepan en pantalla.
+  const isMobile = useIsMobile();
+  const nameCol = isMobile ? 132 : NAME_COL;
 
   // Mes anterior planificable (para "copiar como plantilla").
   const prevMonth = useMemo(() => {
@@ -756,10 +774,10 @@ export function ScheduleCalendar({ readOnly = false, monthSwitcher = true }: { r
       <div className="overflow-auto border border-t-0 border-line bg-surface">
         <table
           className="w-full table-fixed border-collapse text-xs"
-          style={{ minWidth: NAME_COL + visibleDates.length * COL_MIN + DAYS_COL + HOURS_COL }}
+          style={{ minWidth: nameCol + visibleDates.length * COL_MIN + DAYS_COL + HOURS_COL }}
         >
           <colgroup>
-            <col style={{ width: NAME_COL }} />
+            <col style={{ width: nameCol }} />
             {visibleDates.map((d) => (
               <col key={d} />
             ))}
@@ -792,10 +810,10 @@ export function ScheduleCalendar({ readOnly = false, monthSwitcher = true }: { r
                   </th>
                 );
               })}
-              <th scope="col" style={{ right: HOURS_COL }} className="ed-eyebrow sticky z-20 border-b border-l-2 border-l-line bg-surface px-1 py-2 text-center font-medium !text-ink" title="Días laborados del rango visible">
+              <th scope="col" style={isMobile ? undefined : { right: HOURS_COL }} className={cn("ed-eyebrow z-20 border-b border-l-2 border-l-line bg-surface px-1 py-2 text-center font-medium !text-ink", !isMobile && "sticky")} title="Días laborados del rango visible">
                 Días
               </th>
-              <th scope="col" style={{ right: 0 }} className="ed-eyebrow sticky z-20 border-b border-l border-line bg-surface px-1 py-2 text-center font-medium !text-ink" title="Horas del rango visible">
+              <th scope="col" style={isMobile ? undefined : { right: 0 }} className={cn("ed-eyebrow z-20 border-b border-l border-line bg-surface px-1 py-2 text-center font-medium !text-ink", !isMobile && "sticky")} title="Horas del rango visible">
                 Horas
               </th>
             </tr>
@@ -872,16 +890,17 @@ export function ScheduleCalendar({ readOnly = false, monthSwitcher = true }: { r
                         return (
                           <>
                             <td
-                              style={{ right: HOURS_COL }}
-                              className="ed-num sticky z-10 border-b border-l-2 border-l-line bg-surface text-center text-xs font-bold tabular-nums text-ink"
+                              style={isMobile ? undefined : { right: HOURS_COL }}
+                              className={cn("ed-num z-10 border-b border-l-2 border-l-line bg-surface text-center text-xs font-bold tabular-nums text-ink", !isMobile && "sticky")}
                               title={`Días laborados (rango visible): ${h.days}`}
                             >
                               {h.days}
                             </td>
                             <td
-                              style={{ right: 0 }}
+                              style={isMobile ? undefined : { right: 0 }}
                               className={cn(
-                                "ed-num sticky z-10 border-b border-l border-line text-center text-xs font-bold tabular-nums",
+                                "ed-num z-10 border-b border-l border-line text-center text-xs font-bold tabular-nums",
+                                !isMobile && "sticky",
                                 over ? "bg-accent-soft text-signal" : "bg-surface text-ink",
                               )}
                               title={`Horas visibles: ${round1(h.visible)} h · Mes: ${round1(h.month)}/${cap} h${over ? " · supera el tope" : ""}`}
@@ -938,15 +957,15 @@ export function ScheduleCalendar({ readOnly = false, monthSwitcher = true }: { r
                   );
                 })}
                 <td
-                  style={{ right: HOURS_COL }}
-                  className="ed-num sticky z-10 border-l-2 border-l-line border-t border-line bg-ink text-center text-xs font-bold tabular-nums text-paper"
+                  style={isMobile ? undefined : { right: HOURS_COL }}
+                  className={cn("ed-num z-10 border-l-2 border-l-line border-t border-line bg-ink text-center text-xs font-bold tabular-nums text-paper", !isMobile && "sticky")}
                   title={`Total de días laborados del equipo en el rango visible: ${teamVisibleDays}`}
                 >
                   {teamVisibleDays}
                 </td>
                 <td
-                  style={{ right: 0 }}
-                  className="ed-num sticky z-10 border-l border-line border-t bg-ink text-center text-xs font-bold tabular-nums text-paper"
+                  style={isMobile ? undefined : { right: 0 }}
+                  className={cn("ed-num z-10 border-l border-line border-t bg-ink text-center text-xs font-bold tabular-nums text-paper", !isMobile && "sticky")}
                   title={`Total de horas del equipo en el rango visible: ${round1(teamVisibleHours)} h`}
                 >
                   {round1(teamVisibleHours)}
